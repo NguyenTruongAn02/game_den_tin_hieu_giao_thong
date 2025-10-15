@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Đèn Giao Thông Cảm Xúc – Quản lí cảm xúc & ứng xử hợp lí</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #111827;
+            --ink: #e5e7eb;
+            --good: #16a34a;
+            --warn: #f59e0b;
+            --bad: #dc2626;
+            --accent: #38bdf8;
+        }
+
+        body {
+            background: linear-gradient(180deg, #0b1220, #0f172a 35%, #0b1220 100%);
+            color: var(--ink);
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+        }
+
+        .wrap {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 12px;
+        }
+
+        .cardx {
+            background: var(--card);
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+            padding: 14px;
+        }
+
+        .hud {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 8px 0 12px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background: #0b1327;
+            border: 1px solid #1f2937;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .heart {
+            color: #ef4444;
+            margin-right: 2px;
+        }
+
+        #stage {
+            width: 100%;
+            aspect-ratio: 9/12;
+            background: #0a0f1d;
+            border: 2px solid #1f2937;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .road {
+            position: absolute;
+            inset: 0;
+        }
+
+        .lane {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 6px;
+            height: 100%;
+            transform: translateX(-50%);
+            background: repeating-linear-gradient(180deg, #e5e7eb 0 18px, transparent 18px 36px);
+            opacity: .35;
+            animation: roadScroll 300ms linear infinite;
+        }
+
+        /* luôn chuyển động tạo cảm giác chạy */
+        @keyframes roadScroll {
+            from {
+                background-position-y: 0;
+            }
+
+            to {
+                background-position-y: 36px;
+            }
+        }
+
+        .light {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 86px;
+            background: #0e1528;
+            border: 2px solid #1f2937;
+            border-radius: 14px;
+            padding: 10px 10px 12px;
+            display: grid;
+            gap: 8px;
+            justify-items: center;
+        }
+
+        .bulb {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #111827;
+            border: 2px solid #1f2937;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, .6);
+        }
+
+        .bulb.on.red {
+            background: #dc2626;
+            box-shadow: 0 0 22px #dc2626aa, inset 0 0 10px rgba(0, 0, 0, .5);
+        }
+
+        .bulb.on.yellow {
+            background: #f59e0b;
+            box-shadow: 0 0 22px #f59e0baa, inset 0 0 10px rgba(0, 0, 0, .5);
+        }
+
+        .bulb.on.green {
+            background: #16a34a;
+            box-shadow: 0 0 22px #16a34aaa, inset 0 0 10px rgba(0, 0, 0, .5);
+        }
+
+        .signs {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .badge-ghost {
+            background: #0b1327;
+            border: 1px solid #1f2937;
+            color: #e5e7eb;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: .9rem;
+        }
+
+        .car {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 74px;
+            height: 110px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #1f3b73, #16233e);
+            border: 2px solid #2b3c5f;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, .45);
+        }
+
+        .car:before {
+            content: "";
+            position: absolute;
+            inset: 8px 10px auto 10px;
+            height: 40px;
+            background: linear-gradient(#93c5fd, #1e3a8a);
+            border-radius: 10px;
+        }
+
+        .wheel {
+            position: absolute;
+            width: 18px;
+            height: 30px;
+            background: #0b0f16;
+            border-radius: 6px;
+            bottom: 8px;
+        }
+
+        .wheel.l {
+            left: -8px;
+        }
+
+        .wheel.r {
+            right: -8px;
+        }
+
+        .toast-tip {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: #0b1327;
+            border: 1px solid #1f2937;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            z-index: 4000;
+            text-align: center;
+            max-width: 88vw;
+            pointer-events: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        @media (min-width:420px) {
+            .actions {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .btn-action {
+            border-radius: 12px;
+            padding: 12px 10px;
+            font-weight: 800;
+        }
+
+        .btn-stop {
+            background: #3b1111;
+            border: 1px solid #7f1d1d;
+            color: #fecaca;
+        }
+
+        .btn-wait {
+            background: #332606;
+            border: 1px solid #a16207;
+            color: #fde68a;
+        }
+
+        .btn-go {
+            background: #12351c;
+            border: 1px solid #14532d;
+            color: #86efac;
+        }
+
+        .desc {
+            margin-top: 10px;
+            font-size: .95rem;
+            opacity: .95;
+        }
+
+        .breath {
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .breath .btn {
+            border-radius: 999px;
+        }
+
+        .timer {
+            background: #0b1327;
+            border: 1px solid #1f2937;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .modal-backdrop.show {
+            opacity: .35;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="cardx">
+            <h4 class="mb-1">Đèn giao thông <span class="text-info">cảm xúc</span></h4>
+            <div class="note small opacity-75">Chọn hành động phù hợp để xe đi tiếp. Có vài “bẫy” để thử khả năng làm
+                chủ cảm xúc 🎯.</div>
+
+            <div class="hud">
+                <div class="pill">Điểm: <span id="score">0</span></div>
+                <div class="pill">Vòng: <span id="round">1</span>/10</div>
+                <div class="pill">Tim: <span id="hearts"></span></div>
+                <div class="pill">Thời gian: <span id="timeLeft" class="timer">15s</span></div>
+                <button class="btn btn-sm btn-outline-info" id="btnRestart">Chơi lại</button>
+            </div>
+
+            <!-- Sân khấu -->
+            <div id="stage">
+                <div class="road"></div>
+                <div class="lane"></div>
+
+                <!-- Đèn -->
+                <div class="light">
+                    <div id="red" class="bulb"></div>
+                    <div id="yellow" class="bulb"></div>
+                    <div id="green" class="bulb"></div>
+                </div>
+
+                <!-- Gợi ý/bối cảnh -->
+                <div id="signs" class="signs"></div>
+
+                <!-- Xe -->
+                <div id="car" class="car">
+                    <div class="wheel l"></div>
+                    <div class="wheel r"></div>
+                </div>
+            </div>
+
+            <!-- Mô tả tình huống -->
+            <div id="prompt" class="desc"></div>
+
+            <!-- Lựa chọn -->
+            <div class="actions mt-2">
+                <button class="btn btn-action btn-stop" id="act-stop">Dừng & hít thở</button>
+                <button class="btn btn-action btn-wait" id="act-wait">Chờ & hỏi lại</button>
+                <button class="btn btn-action btn-go" id="act-go">Phản hồi ngay</button>
+            </div>
+
+            <!-- Hít thở 3s -->
+            <div class="breath">
+                <button class="btn btn-sm btn-outline-warning" id="btnBreath">Hít thở 3 giây</button>
+                <small class="opacity-75">Giảm áp lực, suy nghĩ sáng suốt hơn (mỗi vòng dùng 1 lần).</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal kết quả -->
+    <div class="modal fade" id="endModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content"
+                style="background:#0b1327;color:#e5e7eb;border-radius:16px;border:1px solid #1f2937">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tổng kết</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-1"><strong>Điểm:</strong> <span id="finalScore">0</span> / 10</p>
+                    <p class="mb-2"><strong>Chuỗi đúng dài nhất:</strong> <span id="bestStreak">0</span></p>
+                    <p class="mb-1"><strong>Bài học rút ra:</strong></p>
+                    <ul class="mb-0 small" id="tipsList">
+                        <li><b>Đỏ = Dừng/Hít thở</b>: khi cảm xúc mạnh, tạm ngưng để không phản ứng bốc đồng.</li>
+                        <li><b>Vàng = Chờ & hỏi lại</b>: khi chưa rõ thông tin, dễ hiểu nhầm → hỏi lại, lắng nghe.</li>
+                        <li><b>Xanh = Phản hồi ngay</b>: khi bối cảnh phù hợp, thể hiện niềm vui/lời cảm ơn đúng mực.
+                        </li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-info" id="playAgain" data-bs-dismiss="modal">Chơi lại</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast-tip d-none"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (() => {
+            // ====== STATE ======
+            const roundsTotal = 10;                 // số vòng mỗi ván (pool có 30 tình huống, không lặp)
+            let score = 0, round = 1, hearts = 3, gameOver = false, streak = 0, bestStreak = 0;
+            let timeLeft = 15, timerId = null, usedBreath = false;
+
+            // UI refs
+            const elScore = document.getElementById('score');
+            const elRound = document.getElementById('round');
+            const elHearts = document.getElementById('hearts');
+            const elPrompt = document.getElementById('prompt');
+            const elCar = document.getElementById('car');
+            const elRed = document.getElementById('red');
+            const elYellow = document.getElementById('yellow');
+            const elGreen = document.getElementById('green');
+            const elSigns = document.getElementById('signs');
+            const toast = document.getElementById('toast');
+            const elTimeLeft = document.getElementById('timeLeft');
+
+            const btnStop = document.getElementById('act-stop');
+            const btnWait = document.getElementById('act-wait');
+            const btnGo = document.getElementById('act-go');
+            const btnRestart = document.getElementById('btnRestart');
+            const playAgain = document.getElementById('playAgain');
+            const btnBreath = document.getElementById('btnBreath');
+
+            // ====== AUDIO (WebAudio, không cần file) ======
+            const AC = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AC();
+            let engineGain = null, engineOsc = null;
+
+            function tone(freq = 440, ms = 200, type = 'sine', vol = 0.2, glideTo = null) {
+                const o = ctx.createOscillator(); const g = ctx.createGain();
+                o.type = type; o.frequency.value = freq;
+                g.gain.value = 0;
+                const t = ctx.currentTime;
+                g.gain.linearRampToValueAtTime(vol, t + 0.01);
+                if (glideTo) { o.frequency.exponentialRampToValueAtTime(glideTo, t + ms / 1000); }
+                g.gain.linearRampToValueAtTime(0.0001, t + ms / 1000);
+                o.connect(g).connect(ctx.destination);
+                o.start(); o.stop(t + ms / 1000 + 0.05);
+            }
+            function chordOK() {
+                tone(660, 120, 'sine', 0.15); setTimeout(() => tone(880, 140, 'triangle', 0.14), 60); setTimeout(() => tone(990, 160, 'sine', 0.12), 120);
+            }
+            function buzzWrong() {
+                tone(160, 220, 'square', 0.18); setTimeout(() => tone(120, 200, 'square', 0.16), 120);
+            }
+            function tick() {
+                tone(1200, 60, 'square', 0.12);
+            }
+            function whoosh() {
+                tone(400, 200, 'sawtooth', 0.12, 1000);
+            }
+            function engineStart() {
+                if (engineGain) { engineGain.gain.cancelScheduledValues(ctx.currentTime); engineGain.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 0.1); return; }
+                engineOsc = ctx.createOscillator(); engineGain = ctx.createGain();
+                engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 80; // tiếng máy nổ nhẹ
+                engineGain.gain.value = 0.0;
+                engineOsc.connect(engineGain).connect(ctx.destination);
+                engineOsc.start();
+                engineGain.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 0.2);
+            }
+            function engineStop() {
+                if (!engineGain) return;
+                engineGain.gain.cancelScheduledValues(ctx.currentTime);
+                engineGain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.2);
+            }
+
+            // ====== TOOLS ======
+            function setBulbs({ red = false, yellow = false, green = false }) {
+                [elRed, elYellow, elGreen].forEach(b => b.className = 'bulb');
+                if (red) elRed.classList.add('on', 'red');
+                if (yellow) elYellow.classList.add('on', 'yellow');
+                if (green) elGreen.classList.add('on', 'green');
+            }
+            function heartsHUD() {
+                elHearts.innerHTML = '';
+                for (let i = 0; i < hearts; i++) elHearts.innerHTML += '<span class="heart">♥</span>';
+            }
+            function showToast(msg, type = "info", ms = 1600) {
+                toast.textContent = msg;
+                toast.classList.remove('d-none');
+                let border = "#1f2937", bg = "#0b1327";
+                if (type === "ok") { border = "#14532d"; bg = "#0b1f16"; }
+                if (type === "bad") { border = "#7f1d1d"; bg = "#1a0f0f"; }
+                toast.style.borderColor = border; toast.style.background = bg;
+                clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.add('d-none'), ms);
+            }
+            function carAnimSuccess() {
+                whoosh();
+                elCar.animate([{ transform: 'translate(-50%, 0)' }, { transform: 'translate(-50%, -140px)' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => {
+                    elCar.style.transform = 'translate(-50%, 0)'; // reset
+                    nextRound();
+                };
+            }
+            function carAnimWrong() {
+                elCar.animate([{ transform: 'translate(-50%,0)' }, { transform: 'translate(-48%,0)' }, { transform: 'translate(-52%,0)' }, { transform: 'translate(-50%,0)' }], { duration: 350 });
+            }
+            function updateHUD() {
+                elScore.textContent = score;
+                elRound.textContent = round;
+                heartsHUD();
+                elTimeLeft.textContent = timeLeft + "s";
+            }
+            function startTimer() {
+                clearInterval(timerId);
+                timerId = setInterval(() => {
+                    if (gameOver) return clearInterval(timerId);
+                    timeLeft--;
+                    if (timeLeft <= 5 && timeLeft >= 1) { tick(); } // áp lực thời gian
+                    updateHUD();
+                    if (timeLeft <= 0) {
+                        clearInterval(timerId);
+                        handleAnswer('__timeout__');
+                    }
+                }, 1000);
+            }
+
+            // ====== SCENARIOS (30 tình huống – không lặp trong một ván) ======
+            // helper tạo nhanh
+            const S = (bulbs, signs, text, correct, explain) => () => ({ bulbs, signs, text, correct, explain });
+
+            const baseScenarios = [
+                // các tình huống đã có
+                S({ yellow: true }, ['Bạn đang nghe bạn tâm sự buồn', 'Tin báo: Bạn vừa đạt giải nhất 🎉'],
+                    "Bạn rất phấn khích khi nhận tin vui, nhưng bạn mình đang buồn.", ['wait'], "Giữ cảm xúc phù hợp: chờ kết thúc rồi chia sẻ niềm vui."),
+                S({ yellow: true }, ['Tin đồn chưa kiểm chứng', 'MXH dễ hiểu nhầm'],
+                    "Bạn thấy bài viết bịa đặt về mình trên mạng.", ['wait'], "Bình tĩnh lưu bằng chứng, hỏi lại nguồn, báo người lớn; tránh phản ứng nóng."),
+                S({ red: true }, ['Cảm xúc: tức giận', 'Nguy cơ tranh cãi'],
+                    "Giáo viên khiển trách bạn nhầm trước lớp.", ['stop'], "Dừng lại, hít thở; sau giờ lớp trình bày để làm rõ."),
+                S({ red: true }, ['Lời mời hấp dẫn bất thường', 'Rủ bỏ học'],
+                    "Tin nhắn mời làm lương cao, bảo bạn bỏ học để ‘đổi đời’.", ['stop'], "Khoan quyết định, kiểm chứng và hỏi ý kiến người lớn."),
+                S({ yellow: true }, ['Nguy cơ: xung đột', 'Bạn bè/nhóm chat'],
+                    "Bạn bị trêu chọc quá mức trong nhóm chat lớp.", ['wait'], "Nhắn riêng góp ý, báo quản trị nếu bị quấy rối."),
+                S({ green: true }, ['Bối cảnh vui vẻ', 'Không ai bị tổn thương'],
+                    "Bạn nhận quà bất ngờ; mọi người đang chúc mừng.", ['go'], "Thể hiện niềm vui, cảm ơn chân thành."),
+                S({ red: true }, ['Yêu cầu ảnh nhạy cảm', 'Rủi ro bôi nhọ/đe doạ'],
+                    "Một tài khoản đòi bạn gửi ảnh riêng tư.", ['stop'], "Từ chối, chặn, báo người lớn/lực lượng chức năng."),
+                S({ red: true }, ['Cảm xúc: bực tức', 'Dấu hiệu bốc đồng'],
+                    "Bạn định bình luận gay gắt vì đang bực.", ['stop'], "Tạm dừng, hít thở, để sau hãy phản hồi."),
+                S({ yellow: true }, ['Nguy cơ: hiểu nhầm', 'Thiếu ngữ cảnh'],
+                    "Tin nhắn ngắn không emoji khiến bạn nghĩ người kia ‘cọc’.", ['wait'], "Hỏi lại cho rõ ý, đừng vội quy chụp."),
+                S({ yellow: true }, ['Quyền riêng tư', 'Tôn trọng người khác'],
+                    "Ảnh nhóm có bạn không muốn đăng công khai.", ['wait'], "Xin phép trước khi đăng; tôn trọng riêng tư."),
+                S({ red: true }, ['Nguy cơ an toàn', 'Người lạ mới quen'],
+                    "Bạn được rủ gặp riêng người lạ mới quen qua MXH ở nơi vắng.", ['stop'], "Không đi, chia sẻ với người lớn."),
+                S({ green: true }, ['Chuẩn bị đủ', 'Bối cảnh phù hợp'],
+                    "Bạn đã luyện tập kỹ và được mời phát biểu ngắn.", ['go'], "Tự tin thể hiện – đây là lúc ‘xanh’."),
+                // bổ sung mới
+                S({ yellow: true }, ['Tin nhắn ALL CAPS', 'Giọng điệu dễ hiểu sai'],
+                    "Bạn nhận tin nhắn viết IN HOA toàn bộ.", ['wait'], "Đừng suy diễn thái độ; hỏi lại ý người gửi."),
+                S({ red: true }, ['Nhóm chat bắt nạt', 'Ảnh chế xúc phạm'],
+                    "Bạn thấy ảnh chế xúc phạm bạn mình trong nhóm.", ['stop'], "Dừng cảm xúc nóng, lưu lại bằng chứng và báo cáo."),
+                S({ green: true }, ['Bạn được khen', 'Công khai trong lớp'],
+                    "Cô giáo khen bạn trước lớp vì hoàn thành nhiệm vụ.", ['go'], "Cảm ơn lịch sự, khiêm tốn."),
+                S({ yellow: true }, ['Xung đột hiểu nhầm', 'Bạn thân im lặng'],
+                    "Bạn thân không trả lời tin nhắn, bạn bắt đầu tức.", ['wait'], "Có thể bận/ốm; hỏi thăm nhẹ nhàng."),
+                S({ red: true }, ['Liên kết đáng ngờ', 'Trang đăng nhập giả'],
+                    "Bạn nhận link yêu cầu đăng nhập để nhận quà.", ['stop'], "Dừng lại, không bấm; nguy cơ lừa lấy mật khẩu."),
+                S({ yellow: true }, ['Bài đăng mập mờ', 'Ảnh ghép'],
+                    "Bạn thấy ảnh ghép mập mờ về bạn mình.", ['wait'], "Kiểm chứng trước khi chia sẻ hay bình luận."),
+                S({ red: true }, ['Chê bai ngoại hình', 'Công kích cá nhân'],
+                    "Bạn bị chê bai ngoại hình trên MXH.", ['stop'], "Không đáp trả bốc đồng; lưu bằng chứng, nhờ người lớn hỗ trợ."),
+                S({ green: true }, ['Cơ hội giúp đỡ', 'Bạn nhờ góp ý'],
+                    "Bạn cùng lớp nhờ bạn góp ý bài thuyết trình.", ['go'], "Phản hồi tích cực, cụ thể, tôn trọng."),
+                S({ yellow: true }, ['Tin nhắn lúc khuya', 'Giờ nghỉ ngơi'],
+                    "Bạn nhận tin nhắn quan trọng lúc khuya.", ['wait'], "Hẹn trả lời vào giờ phù hợp để giữ cân bằng."),
+                S({ red: true }, ['Ghen tị/so sánh', 'Cảm xúc tiêu cực'],
+                    "Bạn thấy bài khoe thành tích và thấy ghen tị.", ['stop'], "Tạm dừng so sánh, tập trung mục tiêu của mình."),
+                S({ yellow: true }, ['Bài báo giật tít', 'Chưa đọc nội dung'],
+                    "Bạn muốn chia sẻ bài báo chỉ đọc tiêu đề.", ['wait'], "Đọc nội dung, kiểm tra nguồn trước khi chia sẻ."),
+                S({ green: true }, ['Nhận lời cảm ơn', 'Tương tác tích cực'],
+                    "Bạn được cảm ơn vì trả lời lịch sự trong nhóm.", ['go'], "Tiếp tục duy trì cách giao tiếp tích cực."),
+                S({ red: true }, ['Gợi ý vay tiền online', 'Bạn lạ'],
+                    "Một người lạ xin bạn chuyển tiền gấp.", ['stop'], "Dừng lại, gọi xác minh với người thân/giáo viên."),
+                S({ yellow: true }, ['Nhóm chat hiểu sai quy định', 'Thông báo mơ hồ'],
+                    "Nhóm chat bàn tán quy định mới nhưng thông tin mơ hồ.", ['wait'], "Hỏi lại giáo viên/nguồn chính thức."),
+                S({ red: true }, ['Livestream kích động', 'Kéo vào tranh cãi'],
+                    "Bạn bị lôi kéo vào livestream tranh cãi gay gắt.", ['stop'], "Không tham gia khi cảm xúc cao; báo cáo nếu vi phạm."),
+                S({ yellow: true }, ['Gợi ý đổi mật khẩu', 'Thiết bị công cộng'],
+                    "Bạn sắp đổi mật khẩu trên thiết bị công cộng.", ['wait'], "Chờ về thiết bị tin cậy hoặc bật 2FA."),
+                S({ green: true }, ['Bạn hoàn thành mục tiêu nhỏ', 'Tự thưởng hợp lí'],
+                    "Bạn vừa hoàn thành mục tiêu học tập trong ngày.", ['go'], "Phản hồi tích cực, tự thưởng nhỏ đúng mực."),
+                S({ red: true }, ['Rủ rê bỏ tiết', 'Áp lực đồng trang lứa'],
+                    "Bạn bị rủ bỏ tiết để ‘đi chơi cho vui’.", ['stop'], "Dừng lại và từ chối; ưu tiên kỉ luật bản thân."),
+            ];
+
+            // tạo deck 30 mục không trùng, đã đủ 30
+            const SCENARIOS = baseScenarios; // 30 generators
+            let scenarioDeck = [];  // sẽ shuffle và pop dần
+
+            function shuffle(arr) { return arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }
+
+            function drawScenario(s) {
+                setBulbs(s.bulbs);
+                elSigns.innerHTML = '';
+                s.signs.forEach(t => {
+                    const sp = document.createElement('span');
+                    sp.className = 'badge-ghost'; sp.textContent = t; elSigns.appendChild(sp);
+                });
+                elPrompt.innerHTML = `<b>Tình huống:</b> ${s.text}`;
+            }
+
+            function pickScenario() {
+                if (scenarioDeck.length === 0) {
+                    scenarioDeck = shuffle(SCENARIOS.slice()); // làm mới không trùng trong một ván
+                }
+                const fn = scenarioDeck.pop();
+                return fn();
+            }
+
+            function start() {
+                // iOS cần “khởi động” audio sau tương tác
+                ctx.resume && ctx.resume();
+                score = 0; round = 1; hearts = 3; gameOver = false; streak = 0; bestStreak = 0;
+                timeLeft = 15; usedBreath = false;
+                scenarioDeck = shuffle(SCENARIOS.slice());
+                updateHUD();
+                const current = pickScenario(); window.__cur = current;
+                drawScenario(current);
+                engineStart();             // tiếng máy nổ nền
+                startTimer();
+            }
+
+            function nextRound() {
+                if (gameOver) return;
+                if (round >= roundsTotal) { endGame(); return; }
+                round++; timeLeft = 15; usedBreath = false;
+                const current = pickScenario(); window.__cur = current;
+                drawScenario(current);
+                updateHUD();
+                engineStart(); // đảm bảo có tiếng máy khi vào vòng mới
+                startTimer();
+            }
+
+            function endGame() {
+                gameOver = true;
+                clearInterval(timerId);
+                engineStop();
+                document.getElementById('finalScore').textContent = score;
+                document.getElementById('bestStreak').textContent = bestStreak;
+                new bootstrap.Modal('#endModal').show();
+            }
+
+            function handleAnswer(action) { // 'stop'|'wait'|'go'|'__timeout__'
+                if (gameOver) return;
+                clearInterval(timerId);
+
+                const mapping = { 'stop': 'stop', 'wait': 'wait', 'go': 'go', '__timeout__': 'wrong' };
+                const act = mapping[action] || 'wrong';
+                const ok = (act !== 'wrong') && window.__cur.correct.includes(act);
+
+                if (ok) {
+                    score++; streak++; bestStreak = Math.max(bestStreak, streak);
+                    updateHUD();
+                    chordOK();
+                    showToast("✅ Chính xác! Xe được đi tiếp.", "ok", 900);
+                    carAnimSuccess();
+                } else {
+                    hearts--; streak = 0; updateHUD();
+                    const reason = (action === '__timeout__') ? "Hết thời gian → dễ phản ứng vội. " : "";
+                    buzzWrong();
+                    showToast("❌ Chưa đúng: " + reason + window.__cur.explain, "bad", 2200);
+                    carAnimWrong();
+                    if (hearts <= 0) { endGame(); return; }
+                    setTimeout(() => nextRound(), 900);
+                }
+            }
+
+            // ====== EVENTS ======
+            btnStop.onclick = () => handleAnswer('stop');
+            btnWait.onclick = () => handleAnswer('wait');
+            btnGo.onclick = () => handleAnswer('go');
+            btnRestart.onclick = () => start();
+            playAgain.onclick = () => start();
+
+            // Hít thở 3s: dừng thời gian 3s + cộng thêm 3s (mỗi vòng 1 lần)
+            btnBreath.onclick = () => {
+                if (usedBreath || gameOver) return;
+                usedBreath = true;
+                showToast("🫁 Hít vào… thở ra… (3 giây)", "info", 1200);
+                clearInterval(timerId);
+                engineStop(); // im tiếng máy lúc “hít thở”
+                setTimeout(() => {
+                    timeLeft = Math.min(timeLeft + 3, 30);
+                    updateHUD();
+                    engineStart();
+                    startTimer();
+                }, 3000);
+            };
+
+            // ====== INIT ======
+            // Khởi động sau một tương tác lần đầu (tránh iOS auto-play chặn audio)
+            document.addEventListener('click', function once() { ctx.resume(); document.removeEventListener('click', once); }, { passive: true });
+            start();
+        })();
+    </script>
+</body>
+
+</html>
